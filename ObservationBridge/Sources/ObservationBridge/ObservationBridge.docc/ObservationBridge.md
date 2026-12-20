@@ -29,7 +29,7 @@ An explicit call to `prepare()` throws the lookup error in release builds.
 
 ObservationBridge requires Swift 6.4 or later and supports iOS 18.4+, Mac Catalyst
 18.4+, macOS 15.4+, tvOS 18.4+, watchOS 27+, and visionOS 2.4+. Add
-`https://github.com/lynnswap/ObservationBridge.git` as a Swift Package Manager
+`https://github.com/lynns-lab/ObservationBridge.git` as a Swift Package Manager
 dependency and select the `ObservationBridge` product for your target.
 
 See <doc:ContinuousObservation> for callback timing, event options, and key-path

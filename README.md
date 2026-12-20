@@ -19,7 +19,7 @@ lookup failures by throwing.
 
 ## Installation
 
-Add `https://github.com/lynnswap/ObservationBridge.git` as a Swift Package
+Add `https://github.com/lynns-lab/ObservationBridge.git` as a Swift Package
 Manager dependency and select the `ObservationBridge` product for your target.
 
 ## Quick start
