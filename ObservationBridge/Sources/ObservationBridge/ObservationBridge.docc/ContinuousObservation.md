@@ -57,9 +57,6 @@ actor asynchronously.
 You can read non-Sendable values isolated to the callback's actor. When
 recording samples, return a Sendable value such as the text of a label.
 
-For the native behavior used as the compatibility reference, see
-[Continuous Observation Compatibility Investigation](https://github.com/lynnswap/ObservationBridge/blob/main/Docs/ContinuousObservationCompatibility.md).
-
 Do not return from `.initial` before reading the values you want to keep
 tracking:
 
