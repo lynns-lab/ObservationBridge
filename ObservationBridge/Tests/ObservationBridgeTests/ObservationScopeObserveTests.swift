@@ -47,7 +47,7 @@ final class ObservationScopeObserveTests {
         #expect(token.isActive == true)
         #expect(token.error == nil)
         token.cancel()
-        #expect(await waitUntilCondition { !values.isActive })
+        #expect(await values.waitUntilInactive())
         model.value = 3
         #expect(rendered.value == ScopePass(kind: changeKind, value: 2, isEnabled: false))
     }
@@ -122,7 +122,7 @@ final class ObservationScopeObserveTests {
         model.value = 1
         token.cancel()
         #expect(await passes.waitUntilValue([0, 1]))
-        #expect(await waitUntilCondition { !passes.isActive })
+        #expect(await passes.waitUntilInactive())
     }
 
     @MainActor
@@ -1019,7 +1019,7 @@ final class ObservationScopeObserveTests {
         var secondCursor = ObservedValuesCursor(second.values)
 
         #expect(first.delivery.isActive == false)
-        #expect(await waitUntilCondition { !first.values.isActive })
+        #expect(await first.values.waitUntilInactive())
         #expect(await secondCursor.next() == "second:initial:0")
 
         model.value = 1
@@ -1052,7 +1052,7 @@ final class ObservationScopeObserveTests {
         )
         var enabledCursor = ObservedValuesCursor(enabledPasses.values)
         #expect(valuePasses.delivery.isActive == false)
-        #expect(await waitUntilCondition { !valuePasses.values.isActive })
+        #expect(await valuePasses.values.waitUntilInactive())
         #expect(await enabledCursor.next() == "enabled:initial:isEnabled:false")
 
         model.isEnabled = true
@@ -1121,7 +1121,7 @@ final class ObservationScopeObserveTests {
         )
         var secondCursor = ObservedValuesCursor(secondPasses.values)
         #expect(firstPasses.delivery.isActive == false)
-        #expect(await waitUntilCondition { !firstPasses.values.isActive })
+        #expect(await firstPasses.values.waitUntilInactive())
         #expect(await secondCursor.next() == "second:initial:0")
 
         firstModel.value = 1
@@ -1172,8 +1172,8 @@ final class ObservationScopeObserveTests {
         observations.cancelAll()
         #expect(valueDelivery.isActive == false)
         #expect(enabledDelivery.isActive == false)
-        #expect(await waitUntilCondition { !valuePasses.isActive })
-        #expect(await waitUntilCondition { !enabledPasses.isActive })
+        #expect(await valuePasses.waitUntilInactive())
+        #expect(await enabledPasses.waitUntilInactive())
     }
 
     @Test
@@ -1199,7 +1199,7 @@ final class ObservationScopeObserveTests {
         #expect(await cursor.next() == ScopePass(kind: .initial, value: 0, isEnabled: false))
         observations.cancelAll()
         #expect(delivery.isActive == false)
-        #expect(await waitUntilCondition { !passes.isActive })
+        #expect(await passes.waitUntilInactive())
 
         model.value = 1
         #expect(passes.snapshot() == [ScopePass(kind: .initial, value: 0, isEnabled: false)])
@@ -1223,7 +1223,7 @@ final class ObservationScopeObserveTests {
         #expect(await cursor.next() == 0)
         delivery.cancel()
         #expect(delivery.isActive == false)
-        #expect(await waitUntilCondition { !values.isActive })
+        #expect(await values.waitUntilInactive())
 
         model.value = 1
         #expect(values.snapshot() == [0])
@@ -1410,7 +1410,7 @@ final class ObservationScopeObserveTests {
 
         #expect(await cursor.next() == .initial)
         #expect(delivery.isActive == false)
-        #expect(await waitUntilCondition { !kinds.isActive })
+        #expect(await kinds.waitUntilInactive())
 
         model.value = 1
         #expect(kinds.snapshot() == [.initial])
@@ -1538,7 +1538,7 @@ final class ObservationScopeObserveTests {
             rendered.value
         }
         #expect(values.snapshot() == [ScopePass(kind: .didSet, value: 1, isEnabled: false)])
-        #expect(await waitUntilCondition { !values.isActive })
+        #expect(await values.waitUntilInactive())
     }
 
     @Test
@@ -1577,7 +1577,7 @@ final class ObservationScopeObserveTests {
 
         #expect(await cursor.next() == .initial)
         #expect(delivery.isActive == false)
-        #expect(await waitUntilCondition { !kinds.isActive })
+        #expect(await kinds.waitUntilInactive())
 
         model.value = 1
         #expect(kinds.snapshot() == [.initial])
@@ -1610,13 +1610,7 @@ final class ObservationScopeObserveTests {
         #expect(await !didDeinit.didDeinit)
         observations.cancelAll()
         let releasedCallbackCapture = await waitWithTimeout {
-            while !(await didDeinit.didDeinit) {
-                if Task.isCancelled {
-                    return false
-                }
-                await Task.yield()
-            }
-            return true
+            await didDeinit.wait()
         }
         #expect(releasedCallbackCapture == true)
     }
@@ -1637,20 +1631,14 @@ final class ObservationScopeObserveTests {
             observations.observe(model) { _, model in
                 _ = model.value
             }
-            #expect(await waitUntilCondition { weakModel.model != nil })
+            #expect(weakModel.model != nil)
         }
 
-        #expect(await waitUntilCondition { weakModel.model == nil })
         let observedDeinit = await waitWithTimeout {
-            while !(await didDeinit.didDeinit) {
-                if Task.isCancelled {
-                    return false
-                }
-                await Task.yield()
-            }
-            return true
+            await didDeinit.wait()
         }
         #expect(observedDeinit == true)
+        #expect(weakModel.model == nil)
         observations.cancelAll()
     }
 

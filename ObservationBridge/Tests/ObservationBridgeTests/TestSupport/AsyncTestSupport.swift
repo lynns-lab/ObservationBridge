@@ -311,3 +311,12 @@ func waitUntilMainActorCondition(
     }
     return condition()
 }
+
+
+extension ObservedValues {
+    func waitUntilInactive() async -> Bool {
+        // A nonmatching wait ends when the recorder finishes or its existing timeout expires.
+        _ = await waitUntil { _ in false }
+        return !isActive
+    }
+}

@@ -1,12 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - README.md
-      - LICENSE
   pull_request:
     paths-ignore:
       - README.md
@@ -115,4 +109,4 @@ jobs:
       - name: Run Swift package tests
         if: runner.environment == 'self-hosted' || steps.resolve-xcode.outputs.found == 'true'
         run: |
-          swift test
+          swift test --build-system swiftbuild --arch arm64
