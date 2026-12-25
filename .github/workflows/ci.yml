@@ -109,4 +109,9 @@ jobs:
       - name: Run Swift package tests
         if: runner.environment == 'self-hosted' || steps.resolve-xcode.outputs.found == 'true'
         run: |
-          swift test --build-system swiftbuild --arch arm64
+          xcodebuild test \
+            -workspace "$PWD" \
+            -scheme ObservationBridge-Package \
+            -destination 'platform=macOS,arch=arm64' \
+            -parallel-testing-enabled NO \
+            ARCHS=arm64
