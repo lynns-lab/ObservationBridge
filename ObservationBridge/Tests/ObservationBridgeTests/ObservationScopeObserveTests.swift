@@ -1610,13 +1610,7 @@ final class ObservationScopeObserveTests {
         #expect(await !didDeinit.didDeinit)
         observations.cancelAll()
         let releasedCallbackCapture = await waitWithTimeout {
-            while !(await didDeinit.didDeinit) {
-                if Task.isCancelled {
-                    return false
-                }
-                await Task.yield()
-            }
-            return true
+            await didDeinit.wait()
         }
         #expect(releasedCallbackCapture == true)
     }
@@ -1637,20 +1631,14 @@ final class ObservationScopeObserveTests {
             observations.observe(model) { _, model in
                 _ = model.value
             }
-            #expect(await waitUntilCondition { weakModel.model != nil })
+            #expect(weakModel.model != nil)
         }
 
-        #expect(await waitUntilCondition { weakModel.model == nil })
         let observedDeinit = await waitWithTimeout {
-            while !(await didDeinit.didDeinit) {
-                if Task.isCancelled {
-                    return false
-                }
-                await Task.yield()
-            }
-            return true
+            await didDeinit.wait()
         }
         #expect(observedDeinit == true)
+        #expect(weakModel.model == nil)
         observations.cancelAll()
     }
 

@@ -262,8 +262,15 @@ final class CallbackCaptureProbe: @unchecked Sendable {
 
 actor DeinitFlag {
     private(set) var didDeinit = false
+    private let completions = ValueQueue<Void>()
 
-    func mark() {
+    func mark() async {
         didDeinit = true
+        await completions.push(())
+    }
+
+    func wait() async -> Bool {
+        if didDeinit { return true }
+        return await completions.next() != nil
     }
 }
