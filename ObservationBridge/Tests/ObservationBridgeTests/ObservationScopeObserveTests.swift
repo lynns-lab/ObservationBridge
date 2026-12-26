@@ -484,7 +484,7 @@ final class ObservationScopeObserveTests {
     func willSetTracksNewReadsBeforeTheWriteCompletes() async {
         let model = CounterModel()
         let registrar = ObservationRegistrar()
-        let rendered = RenderedValue("")
+        let events = ObservedValues<String>()
         let token = withPortableContinuousObservation(options: [.willSet, .didSet]) { event in
             if event.kind == .initial {
                 registrar.access(model, keyPath: \CounterModel.value)
@@ -494,9 +494,9 @@ final class ObservationScopeObserveTests {
             if event.kind == .willSet, event.matches(\CounterModel.secondaryValue) {
                 registrar.didSet(model, keyPath: \CounterModel.secondaryValue)
             }
-            rendered.set("\(event.kind):\(event.matches(\CounterModel.secondaryValue))")
+            events.record("\(event.kind):\(event.matches(\CounterModel.secondaryValue))")
         }
-        var cursor = ObservedValuesCursor(await token.values { rendered.value })
+        var cursor = ObservedValuesCursor(events)
         #expect(await cursor.next() == "initial:false")
         registrar.willSet(model, keyPath: \CounterModel.value)
         #expect(await cursor.next() == "willSet:false")
