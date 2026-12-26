@@ -108,5 +108,15 @@ jobs:
 
       - name: Run Swift package tests
         if: runner.environment == 'self-hosted' || steps.resolve-xcode.outputs.found == 'true'
+        env:
+          TEST_RUNNER_CI: 'true'
         run: |
-          swift test --build-system swiftbuild --arch arm64
+          if [[ -n "${OBS_COMPAT_STRESS_SEED+x}" ]]; then
+            export TEST_RUNNER_OBS_COMPAT_STRESS_SEED="$OBS_COMPAT_STRESS_SEED"
+          fi
+          xcodebuild test \
+            -workspace "$PWD" \
+            -scheme ObservationBridge-Package \
+            -destination 'platform=macOS,arch=arm64' \
+            -parallel-testing-enabled NO \
+            ARCHS=arm64
